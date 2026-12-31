@@ -76,6 +76,7 @@ export default function NewYearStudio() {
         const profile = await liff.getProfile();
         if (!active) return;
         setLineProfile({ displayName: profile.displayName, pictureUrl: profile.pictureUrl });
+        setSender((current) => current.trim() ? current : profile.displayName);
         setLiffStatus("เชื่อมต่อ LINE สำเร็จ");
       } catch (error) {
         if (!active) return;
