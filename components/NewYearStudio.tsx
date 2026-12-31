@@ -5,7 +5,22 @@ import { generateWish, type Tone, type Topic } from "@/lib/wishes";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faCopy, faFeatherPointed, faGift, faHeart, faLeaf, faMoon, faPalette, faPaperPlane, faPenToSquare, faStar, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 
-const templates = [
+
+type LiffProfile = { displayName: string; pictureUrl?: string };
+type LiffMessage = { type: "flex"; altText: string; contents: Record<string, unknown> };
+type LiffSdk = {
+  init(config: { liffId: string }): Promise<void>;
+  isLoggedIn(): boolean;
+  isInClient(): boolean;
+  login(config?: { redirectUri?: string }): void;
+  getProfile(): Promise<LiffProfile>;
+  isApiAvailable(apiName: string): boolean;
+  shareTargetPicker(messages: LiffMessage[]): Promise<{ status: string } | null>;
+};
+function getLiff(): LiffSdk | undefined {
+  return (window as Window & { liff?: LiffSdk }).liff;
+}
+\nconst templates = [
   { id: "celebrate", name: "The Celebration", hint: "สีสันสดใส มีพลัง", icon: faGift, bg: "from-[#34205f] via-[#8c3b86] to-[#f08b78]", accent: "text-[#ffe6a6]", deco: "A NEW CHAPTER BEGINS" },
   { id: "gold", name: "Golden Hour", hint: "เรียบหรูและอบอุ่น", icon: faStar, bg: "from-[#171b2d] via-[#4c3c2a] to-[#b78b48]", accent: "text-[#f7d98d]", deco: "MAKE IT MEANINGFUL" },
   { id: "minimal", name: "Soft Minimal", hint: "น้อยแต่มาก สบายตา", icon: faFeatherPointed, bg: "from-[#e7e8f2] to-[#c8d8e8]", accent: "text-[#4b5873]", deco: "A FRESH BEGINNING" },
@@ -38,8 +53,11 @@ export default function NewYearStudio() {
         return;
       }
       try {
-        const liffModule = await import("@line/liff");
-        const liff = liffModule.default;
+        const liff = getLiff();
+        if (!liff) {
+          setLiffStatus("LIFF SDK ยังโหลดไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ");
+          return;
+        }
         await liff.init({ liffId });
         if (!active) return;
         if (!liff.isLoggedIn()) {
@@ -78,9 +96,11 @@ export default function NewYearStudio() {
     try {
       const liffId = process.env.NEXT_PUBLIC_LIFF_ID;
       if (liffId) {
-        const liffModule = await import("@line/liff");
-        const liff = liffModule.default;
-        await liff.init({ liffId });
+        const liff = getLiff();
+        if (!liff) {
+          setNotice("LIFF SDK ยังโหลดไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ");
+          return;
+        }
         if (!liff.isLoggedIn()) {
           if (!liff.isInClient()) {
             liff.login({ redirectUri: window.location.href });
