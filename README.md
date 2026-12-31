@@ -1,54 +1,98 @@
 # Happy New Year 2027 🎉
 
-เว็บสร้างการ์ดอวยพรปีใหม่ 2027 พร้อมตัวช่วยสร้างคำอวยพรภาษาไทย และส่งผ่าน LINE LIFF Share Target Picker
+เว็บสร้างการ์ดอวยพรปีใหม่ 2027 เลือกดีไซน์ ปรับข้อความ สร้างคำอวยพรภาษาไทย และส่งให้เพื่อน/กลุ่มผ่าน LINE LIFF Share Target Picker
 
-## คุณสมบัติ
-- เทมเพลตการ์ด 6 แบบ พร้อมตัวอย่างสด
-- ปรับชื่อผู้รับ ชื่อผู้ส่ง และข้อความได้
-- สร้างคำอวยพรภาษาไทยจากชุดข้อความในระบบ ไม่ต้องใช้ AI API key
-- ส่งผ่าน LINE Share Target Picker เมื่อเปิดใน LINE LIFF
-- เปิดนอก LINE ใช้ Web Share API หรือคัดลอกข้อความได้
-- Responsive รองรับมือถือและเดสก์ท็อป
+## ฟีเจอร์
+- เทมเพลตการ์ด 6 สไตล์ พร้อมตัวอย่างสดขณะปรับแต่ง
+- กำหนดชื่อผู้รับ ชื่อผู้ส่ง และแก้ข้อความได้เอง
+- ตัวช่วยสร้างคำอวยพรตามโทน (อบอุ่น/ทางการ/สนุก/สั้น) และหัวข้อ (ทั่วไป/สุขภาพ/ความสำเร็จ/ความรัก/การงาน)
+- ไม่ต้องใช้ AI API key หรือฐานข้อมูล ระบบสร้างข้อความในเบราว์เซอร์
+- ส่งข้อความพร้อมลิงก์ผ่าน LINE Share Target Picker เมื่อใช้งานผ่าน LIFF
+- เปิดนอก LINE ใช้ Web Share API หรือคัดลอกข้อความเป็นทางเลือก
+- Responsive สำหรับมือถือ แท็บเล็ต และเดสก์ท็อป
 
-## เริ่มต้น
-ต้องใช้ Node.js 20.9 ขึ้นไป
+## เทคโนโลยี
+Next.js 15 App Router, React, TypeScript, Tailwind CSS 4, LINE LIFF SDK และ Google Font Prompt
+
+## 1. เตรียมเครื่อง
+- Node.js 20.9 หรือใหม่กว่า
+- npm
+- Git (กรณี clone repository)
+
+## 2. ติดตั้งและรันในเครื่อง
 ```bash
+git clone https://github.com/teesoftwareai/happynewyear2027.git
+cd happynewyear2027
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 เปิด http://localhost:3000
 
-## ตั้งค่า LINE LIFF
-1. เข้า https://developers.line.biz/console/ แล้วเลือกหรือสร้าง LINE Login Channel
-2. ไปที่แท็บ LIFF แล้วกด Add
-3. ตั้ง Endpoint URL เป็น URL เว็บที่ deploy แล้ว เช่น https://your-domain.vercel.app
-4. เลือก LIFF size เป็น Full และเปิด scope profile/openid หากต้องการข้อมูลโปรไฟล์
-5. เปิดใช้งาน Share Target Picker ตามตัวเลือกที่ LINE Developers Console แสดง และตรวจสอบสิทธิ์/ข้อกำหนดล่าสุดของ LINE
-6. คัดลอก LIFF ID แล้วใส่ใน .env.local
+Windows PowerShell ใช้คำสั่ง `Copy-Item .env.example .env.local` แทน `cp` ได้
 
+## 3. ตั้งค่า LINE LIFF (ทำครั้งเดียว)
+1. เปิด [LINE Developers Console](https://developers.line.biz/console/) และเข้าสู่ระบบด้วยบัญชี LINE
+2. เลือก Provider ที่ต้องการ หรือสร้าง Provider ใหม่
+3. สร้าง **LINE Login Channel** หากยังไม่มี (เลือกข้อมูลประเทศ/ภูมิภาคและอีเมลตามจริง)
+4. เปิด Channel แล้วไปที่แท็บ **LIFF** จากนั้นกด **Add**
+5. ตั้งชื่อ LIFF app เช่น Happy New Year 2027
+6. เลือก Size เป็น **Full**
+7. ตั้ง Endpoint URL เป็น URL เว็บที่ deploy แล้ว เช่น `https://happynewyear2027.vercel.app` (ห้ามใส่ URL localhost ใน Production)
+8. เลือก Scope `profile` และ `openid` ได้ หากต้องการใช้ข้อมูลโปรไฟล์ในอนาคต; เวอร์ชันปัจจุบันไม่จำเป็นต้องอ่านโปรไฟล์ผู้ใช้
+9. เปิดการใช้งาน **shareTargetPicker** ใน LIFF tab และยอมรับ **Agreement Regarding Use of Information** ตามหน้าจอของ LINE Developers Console
+10. กดบันทึก แล้วคัดลอก **LIFF ID** ซึ่งมีรูปแบบคล้าย `1234567890-AbCdEfGh`
+
+สำคัญ: Share Target Picker ต้องเปิดใช้งานใน Console และผู้ใช้ต้อง Login แล้ว หาก `liff.isApiAvailable('shareTargetPicker')` แจ้งว่าไม่พร้อม ระบบจะใช้ Web Share หรือคัดลอกข้อความแทน
+
+## 4. ตั้งค่า Environment Variables
+สร้าง/แก้ไขไฟล์ `.env.local` ที่ root ของโปรเจกต์:
 ```env
-NEXT_PUBLIC_LIFF_ID=ใส่_LIFF_ID_ที่นี่
-NEXT_PUBLIC_APP_URL=https://your-domain.vercel.app
+NEXT_PUBLIC_LIFF_ID=1234567890-AbCdEfGh
+NEXT_PUBLIC_APP_URL=https://happynewyear2027.vercel.app
 ```
-> LIFF ID เป็น public identifier ไม่ใช่ Channel secret ห้ามใส่ Channel secret หรือ access token ลับในตัวแปร NEXT_PUBLIC
+- `NEXT_PUBLIC_LIFF_ID`: LIFF ID จากขั้นตอนก่อนหน้า
+- `NEXT_PUBLIC_APP_URL`: URL จริงของเว็บไซต์ ใช้เป็นลิงก์แนบไปกับข้อความแชร์
+- ห้ามใส่ Channel secret, access token หรือรหัสลับใด ๆ ในตัวแปรที่ขึ้นต้นด้วย `NEXT_PUBLIC_`
 
-หากยังไม่มี LIFF ID สามารถทดสอบการสร้างการ์ดและคัดลอกข้อความได้ก่อน
+หากยังไม่มี LIFF ID ให้เว้นค่าว่างได้ เว็บยังเปิดใช้งานตัวแก้ไขการ์ด ตัวช่วยสร้างคำอวยพร และการคัดลอกข้อความได้
 
-## Deploy บน Vercel
-1. Import repository teesoftwareai/happynewyear2027 ใน Vercel
-2. เลือก Framework Preset: Next.js
-3. ตั้ง NEXT_PUBLIC_LIFF_ID และ NEXT_PUBLIC_APP_URL ใน Environment Variables
-4. Deploy แล้วนำ URL Production ไปตั้งเป็น LIFF Endpoint URL ใน LINE Developers Console
-5. เปิดเว็บไซต์จากแอป LINE เพื่อทดสอบ Share Target Picker
+หลังแก้ `.env.local` ให้หยุด dev server แล้วรัน `npm run dev` ใหม่
 
-## วิธีใช้
-1. เลือกเทมเพลต 2. ระบุชื่อผู้รับ/ผู้ส่ง 3. กดสร้างคำอวยพรหรือเขียนเอง
-4. ตรวจสอบตัวอย่างการ์ด แล้วกดส่งการ์ดผ่าน LINE
+## 5. Deploy ด้วย Vercel
+1. Push โค้ดขึ้น GitHub และเปิด [Vercel](https://vercel.com/)
+2. เลือก **Add New → Project** แล้ว Import `teesoftwareai/happynewyear2027`
+3. Framework Preset ใช้ **Next.js** (ค่าเริ่มต้น)
+4. ใน Environment Variables เพิ่ม `NEXT_PUBLIC_LIFF_ID` และ `NEXT_PUBLIC_APP_URL`
+5. กด Deploy และรอ Build เสร็จ
+6. คัดลอก Production URL แล้วกลับไป LINE Developers Console
+7. ตั้ง LIFF Endpoint URL ให้ตรงกับ Production URL ทุกตัวอักษร (รวม https และ path หากมี)
+8. เปิดเว็บจากแอป LINE บนมือถือ ลองเลือกการ์ดและกดส่งผ่าน LINE
 
-## หมายเหตุ
-- ระบบช่วยเขียนคำอวยพรทำงานในเบราว์เซอร์จากคลังข้อความ ไม่ต้องตั้งค่า AI API
-- Share Target Picker ต้องทำงานในบริบท LIFF/LINE และเป็นไปตามข้อกำหนดของ LINE
-- ระบบแชร์ข้อความพร้อม URL เว็บ ไม่ได้แนบภาพการ์ดเป็นไฟล์ภาพโดยอัตโนมัติ
+## 6. วิธีใช้งาน
+1. เลือกเทมเพลตจากแถบตัวเลือก
+2. กรอกชื่อผู้รับและชื่อผู้ส่ง (ไม่บังคับ)
+3. เลือกโทนและหัวข้อ แล้วกด **สร้างคำอวยพรให้ฉัน** หรือพิมพ์แก้ข้อความเอง
+4. ตรวจสอบตัวอย่างการ์ดด้านขวา/ด้านล่าง
+5. กด **ส่งการ์ดผ่าน LINE** แล้วเลือกเพื่อนหรือกลุ่มใน Share Target Picker
+6. หากเปิดผ่านเบราว์เซอร์ทั่วไป สามารถใช้ปุ่มคัดลอกแล้วนำข้อความไปวางใน LINE ได้
+
+## 7. คำสั่งที่ใช้บ่อย
+```bash
+npm run dev     # เริ่มโหมดพัฒนา
+npm run build   # ตรวจสอบและ build production
+npm run start   # รัน production build ในเครื่อง
+npm run lint    # ตรวจ ESLint
+```
+
+## ข้อจำกัดและการแก้ปัญหา
+- **ไม่เห็นหน้าต่างเลือกผู้รับ:** เปิดเว็บจาก LIFF ใน LINE, ตรวจสอบว่า Login แล้ว และเปิด `shareTargetPicker` พร้อมยอมรับข้อตกลงใน LINE Developers Console
+- **ยังไม่ได้ตั้ง LIFF ID:** ใส่ `NEXT_PUBLIC_LIFF_ID` ใน Vercel และ deploy ใหม่
+- **แชร์จาก Browser ไม่ได้:** ใช้ปุ่มคัดลอกข้อความ แล้วนำไปวางใน LINE
+- **ลิงก์ที่ส่งไม่ตรงโดเมน:** ตรวจสอบ `NEXT_PUBLIC_APP_URL` และ LIFF Endpoint URL
+- **เปลี่ยน Environment Variables แล้วไม่เปลี่ยน:** สั่ง Redeploy เพื่อให้ Next.js อ่านค่าใหม่
+
+## หมายเหตุเรื่องรูปการ์ด
+เวอร์ชันนี้แชร์ข้อความอวยพรพร้อม URL ของเว็บผ่าน Share Target Picker ไม่ได้แนบภาพการ์ดเป็นไฟล์ภาพโดยอัตโนมัติ ผู้รับสามารถเปิด URL เพื่อเข้าหน้าสร้างการ์ดได้
 
 พัฒนาโดย **ครบเครื่องเรื่องไอที**
