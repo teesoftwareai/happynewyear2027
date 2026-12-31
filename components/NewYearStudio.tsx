@@ -1,0 +1,143 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { generateWish, type Tone, type Topic } from "@/lib/wishes";
+
+const templates = [
+  { id: "celebrate", name: "Celebrate", hint: "สดใส สนุกสนาน", emoji: "🎊", bg: "from-[#34205f] via-[#8c3b86] to-[#f08b78]", accent: "text-[#ffe6a6]", deco: "✦  ✧  ✦" },
+  { id: "gold", name: "Golden Wish", hint: "หรูหรา สีทอง", emoji: "✨", bg: "from-[#171b2d] via-[#4c3c2a] to-[#b78b48]", accent: "text-[#f7d98d]", deco: "✧  ✦  ✧" },
+  { id: "minimal", name: "Minimal", hint: "เรียบง่าย อบอุ่น", emoji: "☁️", bg: "from-[#e7e8f2] to-[#c8d8e8]", accent: "text-[#4b5873]", deco: "—  2027  —" },
+  { id: "cute", name: "Cute Party", hint: "น่ารัก เป็นกันเอง", emoji: "🧸", bg: "from-[#ffd6df] via-[#f8d9bd] to-[#d9e8ff]", accent: "text-[#8c4566]", deco: "♡  ☆  ♡" },
+  { id: "nature", name: "Fresh Start", hint: "ธรรมชาติ สบายตา", emoji: "🌿", bg: "from-[#153f38] via-[#387b62] to-[#b1bd7c]", accent: "text-[#e8f2c8]", deco: "❋  ✿  ❋" },
+  { id: "midnight", name: "Midnight", hint: "ค่ำคืนแห่งการเริ่มต้น", emoji: "🌙", bg: "from-[#111a3b] via-[#283e77] to-[#7b6ca8]", accent: "text-[#e5e3ff]", deco: "⋆｡°✩" },
+];
+
+export default function NewYearStudio() {
+  const [template, setTemplate] = useState("celebrate");
+  const [recipient, setRecipient] = useState("");
+  const [sender, setSender] = useState("");
+  const [message, setMessage] = useState("ขอให้ปีใหม่นี้เต็มไปด้วยรอยยิ้ม สุขภาพแข็งแรง และความสำเร็จในทุกสิ่งที่ตั้งใจ");
+  const [tone, setTone] = useState<Tone>("warm");
+  const [topic, setTopic] = useState<Topic>("general");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const selected = useMemo(() => templates.find((item) => item.id === template) ?? templates[0], [template]);
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL || (typeof window !== "undefined" ? window.location.origin : "");
+  const shareText = `🎉 สุขสันต์วันปีใหม่ 2027!\nถึง ${recipient.trim() || "คนพิเศษ"}\n\n${message}\n\nด้วยความปรารถนาดีจาก ${sender.trim() || "ฉัน"}\n\nสร้างการ์ดของคุณได้ที่ ${appUrl}`;
+
+  function createWish() {
+    setMessage(generateWish(tone, topic, recipient));
+    setNotice("สร้างคำอวยพรใหม่ให้แล้ว ✨");
+  }
+
+  async function shareCard() {
+    setBusy(true);
+    setNotice("");
+    try {
+      const liffId = process.env.NEXT_PUBLIC_LIFF_ID;
+      if (liffId) {
+        const liffModule = await import("@line/liff");
+        const liff = liffModule.default;
+        await liff.init({ liffId });
+        if (liff.isInClient() && liff.isApiAvailable("shareTargetPicker")) {
+          await liff.shareTargetPicker([{ type: "text", text: shareText }]);
+          setNotice("เปิดหน้าส่งข้อความ LINE แล้ว 🎉");
+          return;
+        }
+      }
+      if (typeof navigator !== "undefined" && navigator.share) {
+        await navigator.share({ title: "Happy New Year 2027", text: shareText, url: appUrl });
+        setNotice("ส่งต่อการ์ดเรียบร้อยแล้ว");
+      } else if (typeof navigator !== "undefined" && navigator.clipboard) {
+        await navigator.clipboard.writeText(shareText);
+        setNotice("คัดลอกคำอวยพรแล้ว นำไปวางใน LINE ได้เลย");
+      } else {
+        setNotice("กรุณาคัดลอกข้อความจากตัวอย่างการ์ดเพื่อส่งต่อ");
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "ไม่สามารถเปิดหน้าส่งการ์ดได้";
+      setNotice(`ยังส่งการ์ดไม่สำเร็จ: ${message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function copyText() {
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setNotice("คัดลอกข้อความพร้อมลิงก์แล้ว");
+    } catch {
+      setNotice("เบราว์เซอร์ไม่อนุญาตให้คัดลอก กรุณาเลือกข้อความแล้วคัดลอก");
+    }
+  }
+
+  return (
+    <main className="min-h-screen overflow-hidden">
+      <div className="pointer-events-none fixed -left-40 -top-40 h-96 w-96 rounded-full bg-fuchsia-200/40 blur-3xl" />
+      <div className="pointer-events-none fixed -right-40 top-40 h-96 w-96 rounded-full bg-amber-200/40 blur-3xl" />
+      <header className="relative mx-auto flex max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
+        <a href="#" className="flex items-center gap-3 font-bold tracking-tight"><span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#251b45] text-xl text-white shadow-lg">✦</span><span>HAPPY<span className="text-fuchsia-600">2027</span><small className="block text-[10px] font-medium tracking-[.22em] text-slate-400">NEW YEAR CARD STUDIO</small></span></a>
+        <span className="rounded-full border border-white/80 bg-white/70 px-4 py-2 text-xs font-medium text-slate-500">✧ เริ่มต้นปีใหม่ไปด้วยกัน</span>
+      </header>
+
+      <section className="relative mx-auto max-w-7xl px-5 pb-16 pt-5 sm:px-8">
+        <div className="mx-auto mb-10 max-w-3xl text-center">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800"><span>🎆</span> SPECIAL EDITION · 2027</div>
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-[#211a38] sm:text-6xl">ส่งความสุขให้คนพิเศษ<br /><span className="bg-gradient-to-r from-fuchsia-600 via-violet-600 to-amber-500 bg-clip-text text-transparent">ในปีใหม่ 2027</span></h1>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-slate-500 sm:text-base">ออกแบบการ์ดในแบบของคุณ เติมคำอวยพรจากใจ แล้วส่งต่อรอยยิ้มได้ง่าย ๆ ผ่าน LINE</p>
+        </div>
+
+        <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_.95fr]">
+          <section className="glass rounded-[2rem] border border-white p-5 shadow-xl shadow-violet-900/5 sm:p-7">
+            <div className="mb-6 flex items-center justify-between"><div><p className="text-xs font-semibold tracking-[.18em] text-fuchsia-600">01 / DESIGN</p><h2 className="mt-1 text-xl font-bold text-slate-800">ออกแบบการ์ดของคุณ</h2></div><span className="text-2xl">🎨</span></div>
+            <p className="mb-3 text-sm font-semibold text-slate-700">เลือกเทมเพลต</p>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {templates.map((item) => <button key={item.id} onClick={() => setTemplate(item.id)} className={`group rounded-2xl border-2 p-2 text-left transition ${template === item.id ? "border-fuchsia-500 bg-fuchsia-50/70 shadow-md shadow-fuchsia-100" : "border-slate-100 bg-white/70 hover:border-slate-300"}`}>
+                <span className={`flex h-20 items-center justify-center rounded-xl bg-gradient-to-br ${item.bg} text-3xl`}>{item.emoji}</span><span className="mt-2 block text-xs font-bold text-slate-800">{item.name}</span><span className="block text-[10px] text-slate-400">{item.hint}</span>
+              </button>)}
+            </div>
+
+            <div className="my-7 h-px bg-slate-200/70" />
+            <div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-semibold tracking-[.18em] text-fuchsia-600">02 / PERSONALIZE</p><h2 className="mt-1 text-xl font-bold text-slate-800">เติมข้อความจากใจ</h2></div><span className="text-2xl">💌</span></div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="text-xs font-semibold text-slate-600">ส่งถึง (ไม่บังคับ)<input value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="ชื่อผู้รับ" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-fuchsia-400 focus:ring-4 focus:ring-fuchsia-100" /></label>
+              <label className="text-xs font-semibold text-slate-600">จาก (ไม่บังคับ)<input value={sender} onChange={(e) => setSender(e.target.value)} placeholder="ชื่อของคุณ" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-fuchsia-400 focus:ring-4 focus:ring-fuchsia-100" /></label>
+            </div>
+            <div className="mt-5 rounded-2xl bg-violet-50/80 p-4">
+              <div className="mb-3 flex items-center gap-2"><span>✨</span><p className="text-sm font-bold text-violet-900">ผู้ช่วยสร้างคำอวยพร</p><span className="ml-auto rounded-full bg-white px-2 py-1 text-[9px] font-semibold text-violet-500">ไม่ใช้ API</span></div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-xs font-medium text-violet-900">โทนข้อความ<select value={tone} onChange={(e) => setTone(e.target.value as Tone)} className="mt-1.5 w-full rounded-xl border-0 bg-white px-3 py-2.5 text-sm"><option value="warm">อบอุ่น เป็นกันเอง</option><option value="formal">สุภาพ เป็นทางการ</option><option value="fun">สนุก สดใส</option><option value="short">สั้น กระชับ</option></select></label>
+                <label className="text-xs font-medium text-violet-900">เนื้อหาคำอวยพร<select value={topic} onChange={(e) => setTopic(e.target.value as Topic)} className="mt-1.5 w-full rounded-xl border-0 bg-white px-3 py-2.5 text-sm"><option value="general">ความสุขทั่วไป</option><option value="health">สุขภาพแข็งแรง</option><option value="success">ความสำเร็จ</option><option value="love">ความรักและมิตรภาพ</option><option value="work">การงานและธุรกิจ</option></select></label>
+              </div>
+              <button onClick={createWish} className="mt-3 w-full rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-200 transition hover:bg-violet-800">✦ สร้างคำอวยพรให้ฉัน</button>
+            </div>
+            <label className="mt-5 block text-xs font-semibold text-slate-600">ข้อความบนการ์ด<textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4} className="mt-2 w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-7 outline-none focus:border-fuchsia-400 focus:ring-4 focus:ring-fuchsia-100" /></label>
+          </section>
+
+          <section className="lg:sticky lg:top-6">
+            <div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-semibold tracking-[.18em] text-fuchsia-600">03 / PREVIEW</p><h2 className="mt-1 text-xl font-bold text-slate-800">การ์ดพร้อมส่ง</h2></div><span className="rounded-full bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-400 shadow-sm">LIVE PREVIEW</span></div>
+            <div className={`card-glow relative isolate flex min-h-[430px] flex-col items-center justify-center overflow-hidden rounded-[2rem] bg-gradient-to-br px-7 py-12 text-center sm:min-h-[500px] sm:px-12 ${selected.bg}`}>
+              <div className="absolute -left-16 -top-16 h-56 w-56 rounded-full border border-white/20" /><div className="absolute -right-20 -bottom-20 h-72 w-72 rounded-full border border-white/20" /><div className="absolute inset-5 rounded-[1.5rem] border border-white/20" />
+              <div className={`relative text-xl tracking-[.35em] ${selected.accent}`}>{selected.deco}</div>
+              <div className="relative my-7 text-5xl drop-shadow-lg sm:text-6xl">{selected.emoji}</div>
+              <p className={`relative text-xs font-semibold tracking-[.38em] ${selected.accent}`}>HAPPY NEW YEAR</p>
+              <h3 className={`relative my-3 text-7xl font-extrabold tracking-tight drop-shadow-md sm:text-8xl ${selected.accent}`}>2027</h3>
+              <div className="relative mb-6 h-px w-24 bg-current opacity-40" />
+              <p className={`relative mb-3 text-sm font-semibold ${selected.accent}`}>{recipient.trim() ? `ถึงคุณ${recipient}` : "แด่คนพิเศษ"}</p>
+              <p className={`relative max-w-sm whitespace-pre-wrap text-sm leading-8 ${selected.accent}`}>{message}</p>
+              <p className={`relative mt-8 text-xs font-medium ${selected.accent}`}>ด้วยความปรารถนาดี · {sender.trim() || "จากใจ"}</p>
+              <div className={`relative mt-7 text-sm tracking-[.4em] ${selected.accent}`}>✧ ✦ ✧</div>
+            </div>
+            <div className="mt-5 rounded-2xl border border-white bg-white/80 p-4 shadow-lg shadow-slate-200/40">
+              <button disabled={busy} onClick={shareCard} className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#06c755] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-green-200 transition hover:bg-[#05b64d] disabled:cursor-wait disabled:opacity-60"><span className="text-xl">LINE</span>{busy ? "กำลังเตรียมการแชร์..." : "ส่งการ์ดผ่าน LINE"}</button>
+              <button onClick={copyText} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">คัดลอกคำอวยพรและลิงก์</button>
+              {notice && <p role="status" className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-center text-xs leading-6 text-slate-600">{notice}</p>}
+              <p className="mt-3 text-center text-[10px] leading-5 text-slate-400">เมื่อเปิดใน LINE จะใช้ Share Target Picker · นอก LINE จะใช้เมนูแชร์ของอุปกรณ์</p>
+            </div>
+          </section>
+        </div>
+      </section>
+      <footer className="relative border-t border-slate-200/70 bg-white/60 px-5 py-6 text-center text-xs text-slate-400">Made with ✦ for a brighter 2027 · พัฒนาโดย <span className="font-semibold text-slate-600">ครบเครื่องเรื่องไอที</span></footer>
+    </main>
+  );
+}
