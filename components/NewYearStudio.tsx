@@ -18,6 +18,7 @@ type LiffSdk = {
   shareTargetPicker(messages: LiffMessage[]): Promise<{ status: string } | null>;
 };
 const LIFF_ID = process.env.NEXT_PUBLIC_LIFF_ID?.trim() || "1656032875-ak7bogVj";
+const LIFF_URL = "https://liff.line.me/1656032875-ak7bogVj";
 
 function getLiff(): LiffSdk | undefined {
   return (window as Window & { liff?: LiffSdk }).liff;
@@ -86,7 +87,7 @@ export default function NewYearStudio() {
     return () => { active = false; };
   }, []);
 
-  const shareText = `สุขสันต์วันปีใหม่ 2027!\\nถึง ${recipient.trim() || "คนพิเศษ"}\\n\\n${message}\\n\\nด้วยความปรารถนาดีจาก ${sender.trim() || "ฉัน"}\\n\\nสร้างการ์ดของคุณได้ที่ ${appUrl}`;
+  const shareText = `สุขสันต์วันปีใหม่ 2027!\\nถึง ${recipient.trim() || "คนพิเศษ"}\\n\\n${message}\\n\\nด้วยความปรารถนาดีจาก ${sender.trim() || "ฉัน"}\\n\\nสร้างการ์ดของคุณได้ที่ ${LIFF_URL}`;
 
   function createWish() {
     setMessage(generateWish(tone, topic, recipient));
@@ -119,7 +120,7 @@ export default function NewYearStudio() {
           }
           const profile = lineProfile;
           const displayName = profile.displayName || sender.trim() || "ผู้ส่งคำอวยพร";
-          const replyUrl = new URL(appUrl);
+          const replyUrl = new URL(LIFF_URL);
           replyUrl.searchParams.set("replyTo", displayName);
           const imageUrl = "https://iili.io/YSeuT2Ar.jpg";
           const profileRow = profile.pictureUrl
@@ -181,7 +182,7 @@ export default function NewYearStudio() {
         return;
       }
       if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({ title: "Happy New Year 2027", text: shareText, url: appUrl });
+        await navigator.share({ title: "Happy New Year 2027", text: shareText, url: LIFF_URL });
         setNotice("เปิดเมนูแชร์ของอุปกรณ์แล้ว");
       } else if (typeof navigator !== "undefined" && navigator.clipboard) {
         await navigator.clipboard.writeText(shareText);
