@@ -5,12 +5,12 @@ export const runtime = "edge";
 export const dynamic = "force-dynamic";
 
 const themes: Record<string, { start: string; end: string; ink: string; name: string }> = {
-  celebrate: { start: "#34205f", end: "#f08b78", ink: "#ffe6a6", name: "🎊" },
-  gold: { start: "#171b2d", end: "#b78b48", ink: "#f7d98d", name: "✨" },
-  minimal: { start: "#e7e8f2", end: "#c8d8e8", ink: "#4b5873", name: "☁️" },
-  cute: { start: "#ffd6df", end: "#d9e8ff", ink: "#8c4566", name: "🧸" },
-  nature: { start: "#153f38", end: "#b1bd7c", ink: "#e8f2c8", name: "🌿" },
-  midnight: { start: "#111a3b", end: "#7b6ca8", ink: "#e5e3ff", name: "🌙" },
+  celebrate: { start: "#34205f", end: "#f08b78", ink: "#ffe6a6", name: "A NEW CHAPTER BEGINS" },
+  gold: { start: "#171b2d", end: "#b78b48", ink: "#f7d98d", name: "MAKE IT MEANINGFUL" },
+  minimal: { start: "#e7e8f2", end: "#c8d8e8", ink: "#4b5873", name: "A FRESH BEGINNING" },
+  cute: { start: "#ffd6df", end: "#d9e8ff", ink: "#8c4566", name: "SENDING YOU LOVE" },
+  nature: { start: "#153f38", end: "#b1bd7c", ink: "#e8f2c8", name: "GROW INTO YOUR BEST" },
+  midnight: { start: "#111a3b", end: "#7b6ca8", ink: "#e5e3ff", name: "THE FUTURE IS YOURS" },
 };
 
 export async function GET(request: Request) {
@@ -43,7 +43,7 @@ export async function GET(request: Request) {
     },
   },
     h("div", { style: { position: "absolute", inset: 34, border: "2px solid rgba(255,255,255,.32)", borderRadius: 28, display: "flex" } }),
-    h("div", { style: { fontSize: 64, display: "flex" } }, `${theme.name} ✦ ✧ ✦`),
+    h("div", { style: { fontSize: 64, display: "flex" } }, theme.name),
     h("div", { style: { marginTop: 36, fontSize: 34, letterSpacing: 14, display: "flex" } }, "HAPPY NEW YEAR"),
     h("div", { style: { marginTop: 0, fontSize: 190, fontWeight: 800, lineHeight: 1.15, display: "flex" } }, "2027"),
     h("div", { style: { width: 150, height: 2, background: theme.ink, opacity: .5, display: "flex", marginTop: 14 } }),
