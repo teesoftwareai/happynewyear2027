@@ -40,8 +40,8 @@ export default function NewYearStudio() {
         const liff = liffModule.default;
         await liff.init({ liffId });
         if (liff.isInClient() && liff.isApiAvailable("shareTargetPicker")) {
-          await liff.shareTargetPicker([{ type: "text", text: shareText }]);
-          setNotice("เปิดหน้าส่งข้อความ LINE แล้ว 🎉");
+          const result = await liff.shareTargetPicker([{ type: "text", text: shareText }]);
+          setNotice(result === null ? "คุณปิดหน้าต่างเลือกผู้รับ ยังไม่ได้ส่งข้อความ" : "ส่งข้อความผ่าน LINE สำเร็จแล้ว 🎉");
           return;
         }
       }
