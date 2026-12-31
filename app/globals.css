@@ -39,3 +39,22 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; } }
 .card-glow { box-shadow: 0 24px 80px rgba(34, 25, 63, .13); }
 .glass { background: rgba(255,255,255,.76); backdrop-filter: blur(18px); }
+
+/* Accent colors and subtle interactions */
+.brand-mark svg { color: #f7d98d; filter: drop-shadow(0 2px 5px #f7d98d55); }
+.section-heading > svg { color: #a45a9d; }
+.template-tile svg { color: #fff; filter: drop-shadow(0 2px 5px #211a3855); transition: transform .25s ease; }
+.template-tile:hover svg { transform: translateY(-3px) rotate(-7deg) scale(1.08); }
+.glass > .mb-6 > svg, .glass > .mb-4 > svg { color: #a45a9d; }
+.wish-box svg { color: #9562a3; }
+.generate-button svg:first-child { color: #a45a9d; }
+.card-stage > div:nth-child(2) { animation: orbit-drift 8s ease-in-out infinite alternate; }
+.card-stage > div:nth-child(1) { animation: orbit-drift 10s ease-in-out infinite alternate-reverse; }
+.card-stage > div:nth-child(3) { animation: frame-glow 4s ease-in-out infinite; }
+.card-stage > div:nth-child(4) svg { color: currentColor; filter: drop-shadow(0 5px 12px #0003); animation: icon-float 3.5s ease-in-out infinite; }
+.share-primary svg { color: #fff; }
+.share-secondary svg { color: #8b5ca2; }
+@keyframes orbit-drift { from { transform: translate3d(0,0,0) rotate(0deg); } to { transform: translate3d(12px,-8px,0) rotate(7deg); } }
+@keyframes icon-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes frame-glow { 0%,100% { border-color: #ffffff24; } 50% { border-color: #ffffff60; } }
+@media (prefers-reduced-motion: reduce) { .card-stage > div { animation: none !important; } }
