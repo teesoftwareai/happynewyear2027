@@ -18,10 +18,24 @@ export async function GET(request: Request) {
   const recipient = (searchParams.get("to") || "แด่คนพิเศษ").slice(0, 50);
   const sender = (searchParams.get("from") || "จากใจ").slice(0, 50);
   const message = (searchParams.get("message") || "ขอให้ปีใหม่นี้เต็มไปด้วยความสุขและรอยยิ้ม").slice(0, 240);
+  let fonts: { name: string; data: ArrayBuffer; weight: 400; style: "normal" }[] = [];
+  try {
+    const css = await fetch("https://fonts.googleapis.com/css2?family=Prompt:wght@400&display=swap", {
+      headers: { "User-Agent": "Mozilla/5.0" },
+    }).then((response) => response.text());
+    const thaiFace = css.split("@font-face").find((block) => block.includes("U+0E00-0E7F"));
+    const fontUrl = thaiFace?.match(/url\\((https:[^)]+)\\)/)?.[1];
+    if (fontUrl) {
+      const data = await fetch(fontUrl).then((response) => response.arrayBuffer());
+      fonts = [{ name: "Prompt", data, weight: 400, style: "normal" }];
+    }
+  } catch {
+    // Keep the generated card available even if the external font cannot be fetched.
+  }
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", position: "relative", background: `linear-gradient(135deg, ${theme.start}, ${theme.end})`, color: theme.ink, fontFamily: "sans-serif", textAlign: "center", padding: 90 }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", position: "relative", background: `linear-gradient(135deg, ${theme.start}, ${theme.end})`, color: theme.ink, fontFamily: "Prompt, sans-serif", textAlign: "center", padding: 90 }}>
         <div style={{ position: "absolute", inset: 34, border: "2px solid rgba(255,255,255,.32)", borderRadius: 28, display: "flex" }} />
         <div style={{ fontSize: 64, display: "flex" }}>{theme.name} ✦ ✧ ✦</div>
         <div style={{ marginTop: 36, fontSize: 34, letterSpacing: 14, display: "flex" }}>HAPPY NEW YEAR</div>
@@ -32,6 +46,6 @@ export async function GET(request: Request) {
         <div style={{ fontSize: 24, marginTop: 46, display: "flex" }}>ด้วยความปรารถนาดี · {sender}</div>
       </div>
     ),
-    { width: 1200, height: 1200 }
+    { width: 1200, height: 1200, fonts }
   );
 }
