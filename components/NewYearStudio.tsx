@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { generateWish, type Tone, type Topic } from "@/lib/wishes";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight, faCopy, faFeatherPointed, faGift, faHeart, faLeaf, faMoon, faPalette, faPaperPlane, faPenToSquare, faStar, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
@@ -23,8 +23,46 @@ export default function NewYearStudio() {
   const [topic, setTopic] = useState<Topic>("general");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [lineProfile, setLineProfile] = useState<{ displayName: string; pictureUrl?: string } | null>(null);
+  const [liffStatus, setLiffStatus] = useState("กำลังตรวจสอบการเชื่อมต่อ LINE...");
   const selected = useMemo(() => templates.find((item) => item.id === template) ?? templates[0], [template]);
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || (typeof window !== "undefined" ? window.location.origin : "");
+  useEffect(() => {
+    let active = true;
+    async function checkLineProfile() {
+      const liffId = process.env.NEXT_PUBLIC_LIFF_ID;
+      if (!liffId) {
+        setLiffStatus("ยังไม่ได้ตั้งค่า LIFF ID");
+        return;
+      }
+      try {
+        const liffModule = await import("@line/liff");
+        const liff = liffModule.default;
+        await liff.init({ liffId });
+        if (!active) return;
+        if (!liff.isLoggedIn()) {
+          setLiffStatus("กำลังเข้าสู่ระบบ LINE...");
+          if (!liff.isInClient()) {
+            liff.login({ redirectUri: window.location.href });
+            return;
+          }
+          setLiffStatus("กรุณาเข้าสู่ระบบ LINE");
+          return;
+        }
+        const profile = await liff.getProfile();
+        if (!active) return;
+        setLineProfile({ displayName: profile.displayName, pictureUrl: profile.pictureUrl });
+        setLiffStatus("เชื่อมต่อ LINE สำเร็จ");
+      } catch (error) {
+        if (!active) return;
+        const detail = error instanceof Error ? error.message : "ตรวจสอบ LIFF ไม่สำเร็จ";
+        setLiffStatus(`เชื่อมต่อ LINE ไม่สำเร็จ: ${detail}`);
+      }
+    }
+    void checkLineProfile();
+    return () => { active = false; };
+  }, []);
+
   const shareText = `สุขสันต์วันปีใหม่ 2027!\\nถึง ${recipient.trim() || "คนพิเศษ"}\\n\\n${message}\\n\\nด้วยความปรารถนาดีจาก ${sender.trim() || "ฉัน"}\\n\\nสร้างการ์ดของคุณได้ที่ ${appUrl}`;
 
   function createWish() {
@@ -154,6 +192,10 @@ export default function NewYearStudio() {
       <header className="relative mx-auto flex max-w-7xl items-center justify-between px-5 py-6 sm:px-8">
         <a href="#" className="flex items-center gap-3 font-bold tracking-tight"><span className="brand-mark"><FontAwesomeIcon icon={faGift} /></span><span>HAPPY<span className="text-fuchsia-600">2027</span><small className="block text-[10px] font-medium tracking-[.22em] text-slate-400">NEW YEAR CARD STUDIO</small></span></a>
         <span className="header-note"><span className="status-dot" /> YOUR YEAR, YOUR STORY</span>
+        <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white/85 px-3 py-2 shadow-sm">
+          {lineProfile?.pictureUrl ? <img src={lineProfile.pictureUrl} alt="รูปโปรไฟล์ LINE" className="h-8 w-8 rounded-full object-cover" /> : <span className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-sm font-bold text-violet-700">L</span>}
+          <span className="min-w-0 text-left"><span className="block text-[9px] font-semibold tracking-wide text-slate-400">LINE PROFILE</span><span className="block max-w-36 truncate text-xs font-bold text-slate-700">{lineProfile?.displayName || liffStatus}</span></span>
+        </div>
       </header>
 
       <section className="relative mx-auto max-w-7xl px-5 pb-16 pt-5 sm:px-8">
@@ -208,7 +250,7 @@ export default function NewYearStudio() {
               <button disabled={busy} onClick={shareCard} className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#06c755] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-green-200 transition hover:bg-[#05b64d] disabled:cursor-wait disabled:opacity-60"><FontAwesomeIcon icon={faPaperPlane} className="text-white" />{busy ? "กำลังเตรียมการแชร์..." : "ส่งการ์ดผ่าน LINE"}</button>
               <button onClick={copyText} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"><FontAwesomeIcon icon={faCopy} /> คัดลอกคำอวยพรและลิงก์</button>
               {notice && <p role="status" className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-center text-xs leading-6 text-slate-600">{notice}</p>}
-              <p className="mt-3 text-center text-[10px] leading-5 text-slate-400">เมื่อเปิดใน LINE จะใช้ Share Target Picker · นอก LINE จะใช้เมนูแชร์ของอุปกรณ์</p>
+              <p className="mt-3 text-center text-[10px] leading-5 text-slate-400">สถานะ LIFF: {liffStatus}{lineProfile ? ` · ชื่อ LINE: ${lineProfile.displayName}` : ""}</p>
             </div>
           </section>
         </div>
