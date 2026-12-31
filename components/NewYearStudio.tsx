@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { generateWish, type Tone, type Topic } from "@/lib/wishes";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRight, faCheck, faCircleCheck, faCopy, faFeatherPointed, faGift, faHeart, faLeaf, faMoon, faPalette, faPaperPlane, faPenToSquare, faStar, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRight, faCopy, faFeatherPointed, faGift, faHeart, faLeaf, faMoon, faPalette, faPaperPlane, faPenToSquare, faStar, faWandMagicSparkles } from "@fortawesome/free-solid-svg-icons";
 
 const templates = [
   { id: "celebrate", name: "The Celebration", hint: "สีสันสดใส มีพลัง", icon: faGift, bg: "from-[#34205f] via-[#8c3b86] to-[#f08b78]", accent: "text-[#ffe6a6]", deco: "A NEW CHAPTER BEGINS" },
