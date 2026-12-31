@@ -17,6 +17,8 @@ type LiffSdk = {
   isApiAvailable(apiName: string): boolean;
   shareTargetPicker(messages: LiffMessage[]): Promise<{ status: string } | null>;
 };
+const LIFF_ID = process.env.NEXT_PUBLIC_LIFF_ID?.trim() || "1656032875-ak7bogVj";
+
 function getLiff(): LiffSdk | undefined {
   return (window as Window & { liff?: LiffSdk }).liff;
 }
@@ -48,7 +50,7 @@ export default function NewYearStudio() {
     const replyTo = new URLSearchParams(window.location.search).get("replyTo");
     if (replyTo) setRecipient(replyTo);
     async function checkLineProfile() {
-      const liffId = process.env.NEXT_PUBLIC_LIFF_ID;
+      const liffId = LIFF_ID;
       if (!liffId) {
         setLiffStatus("ยังไม่ได้ตั้งค่า LIFF ID");
         return;
@@ -95,7 +97,7 @@ export default function NewYearStudio() {
     setBusy(true);
     setNotice("");
     try {
-      const liffId = process.env.NEXT_PUBLIC_LIFF_ID;
+      const liffId = LIFF_ID;
       if (liffId) {
         const liff = getLiff();
         if (!liff) {
