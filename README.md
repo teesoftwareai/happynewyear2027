@@ -7,7 +7,7 @@
 - กำหนดชื่อผู้รับ ชื่อผู้ส่ง และแก้ข้อความได้เอง
 - ตัวช่วยสร้างคำอวยพรตามโทน (อบอุ่น/ทางการ/สนุก/สั้น) และหัวข้อ (ทั่วไป/สุขภาพ/ความสำเร็จ/ความรัก/การงาน)
 - ไม่ต้องใช้ AI API key หรือฐานข้อมูล ระบบสร้างข้อความในเบราว์เซอร์
-- ส่งข้อความพร้อมลิงก์ผ่าน LINE Share Target Picker เมื่อใช้งานผ่าน LIFF
+- ส่งการ์ดเป็น LINE Flex Message พร้อมภาพการ์ด ชื่อผู้ส่ง และรูปโปรไฟล์ LINE ผ่าน Share Target Picker
 - เปิดนอก LINE ใช้ Web Share API หรือคัดลอกข้อความเป็นทางเลือก
 - Responsive สำหรับมือถือ แท็บเล็ต และเดสก์ท็อป
 
@@ -40,7 +40,7 @@ Windows PowerShell ใช้คำสั่ง `Copy-Item .env.example .env.loca
 5. ตั้งชื่อ LIFF app เช่น Happy New Year 2027
 6. เลือก Size เป็น **Full**
 7. ตั้ง Endpoint URL เป็น URL เว็บที่ deploy แล้ว เช่น `https://happynewyear2027.vercel.app` (ห้ามใส่ URL localhost ใน Production)
-8. เลือก Scope `profile` และ `openid` ได้ หากต้องการใช้ข้อมูลโปรไฟล์ในอนาคต; เวอร์ชันปัจจุบันไม่จำเป็นต้องอ่านโปรไฟล์ผู้ใช้
+8. เลือก Scope `profile` และ `openid` ได้ หากต้องการใช้ข้อมูลโปรไฟล์ในอนาคต; เลือก Scope `profile` เพื่อแสดงชื่อและรูปโปรไฟล์ผู้ส่งในการ์ด Flex Message
 9. เปิดการใช้งาน **shareTargetPicker** ใน LIFF tab และยอมรับ **Agreement Regarding Use of Information** ตามหน้าจอของ LINE Developers Console
 10. กดบันทึก แล้วคัดลอก **LIFF ID** ซึ่งมีรูปแบบคล้าย `1234567890-AbCdEfGh`
 
