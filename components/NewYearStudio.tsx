@@ -29,6 +29,8 @@ export default function NewYearStudio() {
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || (typeof window !== "undefined" ? window.location.origin : "");
   useEffect(() => {
     let active = true;
+    const replyTo = new URLSearchParams(window.location.search).get("replyTo");
+    if (replyTo) setRecipient(replyTo);
     async function checkLineProfile() {
       const liffId = process.env.NEXT_PUBLIC_LIFF_ID;
       if (!liffId) {
@@ -88,14 +90,14 @@ export default function NewYearStudio() {
           return;
         }
         if (liff.isApiAvailable("shareTargetPicker")) {
-          let profile: { displayName?: string; pictureUrl?: string } = {};
-          try {
-            const userProfile = await liff.getProfile();
-            profile = { displayName: userProfile.displayName, pictureUrl: userProfile.pictureUrl };
-          } catch {
-            profile = {};
+          if (!lineProfile) {
+            setNotice("ยังตรวจสอบโปรไฟล์ LINE ไม่สำเร็จ กรุณารอสักครู่แล้วลองใหม่");
+            return;
           }
+          const profile = lineProfile;
           const displayName = profile.displayName || sender.trim() || "ผู้ส่งคำอวยพร";
+          const replyUrl = new URL(appUrl);
+          replyUrl.searchParams.set("replyTo", displayName);
           const imageUrl = new URL("/api/card-image", appUrl);
           imageUrl.searchParams.set("theme", template);
           imageUrl.searchParams.set("to", recipient.trim());
@@ -146,14 +148,14 @@ export default function NewYearStudio() {
                 type: "button",
                 style: "primary",
                 color: "#8B5CF6",
-                action: { type: "uri", label: "สร้างการ์ดของฉัน", uri: appUrl },
+                action: { type: "uri", label: "เขียนคำอวยพรตอบกลับ", uri: replyUrl.toString() },
               }],
             },
           };
           const result = await liff.shareTargetPicker([
             { type: "flex", altText: `การ์ดอวยพรปีใหม่ 2027 จาก ${displayName}`, contents: flexMessage } as Parameters<typeof liff.shareTargetPicker>[0][number],
           ]);
-          setNotice(result === null ? "คุณยกเลิกการเลือกผู้รับแล้ว" : "ส่งการ์ด Flex Message ผ่าน LINE เรียบร้อย");
+          setNotice(result === null ? "คุณยกเลิกการเลือกผู้รับแล้ว" : "ส่งการ์ด Flex Message แล้ว ผู้รับสามารถกดเขียนคำอวยพรตอบกลับได้");
           return;
         }
         setNotice("Share Target Picker ยังไม่พร้อมใช้งาน กรุณาเปิดใช้งานใน LINE Developers Console และยอมรับข้อตกลงการใช้งาน");
@@ -247,7 +249,7 @@ export default function NewYearStudio() {
               <div className={`relative mt-7 text-sm tracking-[.4em] ${selected.accent}`}>WISH YOU THE BEST</div>
             </div>
             <div className="mt-5 rounded-2xl border border-white bg-white/80 p-4 shadow-lg shadow-slate-200/40">
-              <button disabled={busy} onClick={shareCard} className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#06c755] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-green-200 transition hover:bg-[#05b64d] disabled:cursor-wait disabled:opacity-60"><FontAwesomeIcon icon={faPaperPlane} className="text-white" />{busy ? "กำลังเตรียมการแชร์..." : "ส่งการ์ดผ่าน LINE"}</button>
+              <button disabled={busy || !lineProfile} onClick={shareCard} className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#06c755] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-green-200 transition hover:bg-[#05b64d] disabled:cursor-wait disabled:opacity-60"><FontAwesomeIcon icon={faPaperPlane} className="text-white" />{busy ? "กำลังเตรียมการแชร์..." : lineProfile ? "ส่งการ์ดผ่าน LINE" : "รอตรวจสอบโปรไฟล์ LINE..."}</button>
               <button onClick={copyText} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"><FontAwesomeIcon icon={faCopy} /> คัดลอกคำอวยพรและลิงก์</button>
               {notice && <p role="status" className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-center text-xs leading-6 text-slate-600">{notice}</p>}
               <p className="mt-3 text-center text-[10px] leading-5 text-slate-400">สถานะ LIFF: {liffStatus}{lineProfile ? ` · ชื่อ LINE: ${lineProfile.displayName}` : ""}</p>
