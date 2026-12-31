@@ -25,7 +25,7 @@ export default function NewYearStudio() {
   const [notice, setNotice] = useState("");
   const selected = useMemo(() => templates.find((item) => item.id === template) ?? templates[0], [template]);
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || (typeof window !== "undefined" ? window.location.origin : "");
-  const shareText = `สุขสันต์วันปีใหม่ 2027!\nถึง ${recipient.trim() || "คนพิเศษ"}\n\n${message}\n\nด้วยความปรารถนาดีจาก ${sender.trim() || "ฉัน"}\n\nสร้างการ์ดของคุณได้ที่ ${appUrl}`;
+  const shareText = `สุขสันต์วันปีใหม่ 2027!\\nถึง ${recipient.trim() || "คนพิเศษ"}\\n\\n${message}\\n\\nด้วยความปรารถนาดีจาก ${sender.trim() || "ฉัน"}\\n\\nสร้างการ์ดของคุณได้ที่ ${appUrl}`;
 
   function createWish() {
     setMessage(generateWish(tone, topic, recipient));
@@ -41,23 +41,81 @@ export default function NewYearStudio() {
         const liffModule = await import("@line/liff");
         const liff = liffModule.default;
         await liff.init({ liffId });
-        if (liff.isApiAvailable("shareTargetPicker")) {
+        if (liff.isLoggedIn() && liff.isApiAvailable("shareTargetPicker")) {
+          let profile: { displayName?: string; pictureUrl?: string } = {};
+          try {
+            const userProfile = await liff.getProfile();
+            profile = { displayName: userProfile.displayName, pictureUrl: userProfile.pictureUrl };
+          } catch {
+            profile = {};
+          }
+          const displayName = sender.trim() || profile.displayName || "ผู้ส่งคำอวยพร";
           const imageUrl = new URL("/api/card-image", appUrl);
           imageUrl.searchParams.set("theme", template);
           imageUrl.searchParams.set("to", recipient.trim());
-          imageUrl.searchParams.set("from", sender.trim());
+          imageUrl.searchParams.set("from", displayName);
           imageUrl.searchParams.set("message", message);
+          const profileRow = profile.pictureUrl
+            ? { type: "image", url: profile.pictureUrl, size: "sm", aspectMode: "cover", aspectRatio: "1:1", flex: 0 }
+            : { type: "box", layout: "vertical", width: "36px", height: "36px", cornerRadius: "18px", backgroundColor: "#8B5CF6", justifyContent: "center", alignItems: "center", contents: [{ type: "text", text: displayName.slice(0, 1), color: "#FFFFFF", weight: "bold", size: "md", align: "center" }], flex: 0 };
+          const flexMessage = {
+            type: "bubble",
+            size: "giga",
+            hero: {
+              type: "image",
+              url: imageUrl.toString(),
+              size: "full",
+              aspectRatio: "1:1",
+              aspectMode: "cover",
+              action: { type: "uri", label: "เปิดการ์ด", uri: imageUrl.toString() },
+            },
+            body: {
+              type: "box",
+              layout: "vertical",
+              spacing: "md",
+              contents: [
+                { type: "text", text: "HAPPY NEW YEAR 2027", size: "xs", weight: "bold", color: "#9563A8", letterSpacing: "1px" },
+                { type: "text", text: recipient.trim() ? `ถึงคุณ${recipient.trim()}` : "ส่งความสุขถึงคุณ", size: "lg", weight: "bold", color: "#28223A", wrap: true },
+                { type: "text", text: message, size: "sm", color: "#625B6D", wrap: true },
+                { type: "separator", margin: "md", color: "#EEE8F1" },
+                {
+                  type: "box",
+                  layout: "horizontal",
+                  spacing: "md",
+                  alignItems: "center",
+                  contents: [
+                    profileRow,
+                    { type: "box", layout: "vertical", flex: 1, spacing: "xs", contents: [
+                      { type: "text", text: "ส่งคำอวยพรโดย", size: "xs", color: "#9A91A2" },
+                      { type: "text", text: displayName, size: "sm", weight: "bold", color: "#342A45", wrap: true },
+                    ] },
+                  ],
+                },
+              ],
+            },
+            footer: {
+              type: "box",
+              layout: "vertical",
+              contents: [{
+                type: "button",
+                style: "primary",
+                color: "#8B5CF6",
+                action: { type: "uri", label: "สร้างการ์ดของฉัน", uri: appUrl },
+              }],
+            },
+          };
           const result = await liff.shareTargetPicker([
-            { type: "image", originalContentUrl: imageUrl.toString(), previewImageUrl: imageUrl.toString() },
-            { type: "text", text: shareText },
+            { type: "flex", altText: `การ์ดอวยพรปีใหม่ 2027 จาก ${displayName}`, contents: flexMessage },
           ]);
-          setNotice(result === null ? "คุณปิดหน้าต่างเลือกผู้รับ ยังไม่ได้ส่งข้อความ" : "ส่งข้อความผ่าน LINE สำเร็จแล้ว");
+          setNotice(result === null ? "คุณยกเลิกการเลือกผู้รับแล้ว" : "ส่งการ์ด Flex Message ผ่าน LINE เรียบร้อย");
           return;
         }
+        setNotice("กรุณาเปิดผ่าน LINE และเข้าสู่ระบบก่อนใช้ Share Target Picker");
+        return;
       }
       if (typeof navigator !== "undefined" && navigator.share) {
         await navigator.share({ title: "Happy New Year 2027", text: shareText, url: appUrl });
-        setNotice("ส่งต่อการ์ดเรียบร้อยแล้ว");
+        setNotice("เปิดเมนูแชร์ของอุปกรณ์แล้ว");
       } else if (typeof navigator !== "undefined" && navigator.clipboard) {
         await navigator.clipboard.writeText(shareText);
         setNotice("คัดลอกคำอวยพรแล้ว นำไปวางใน LINE ได้เลย");
@@ -65,8 +123,8 @@ export default function NewYearStudio() {
         setNotice("กรุณาคัดลอกข้อความจากตัวอย่างการ์ดเพื่อส่งต่อ");
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message : "ไม่สามารถเปิดหน้าส่งการ์ดได้";
-      setNotice(`ยังส่งการ์ดไม่สำเร็จ: ${message}`);
+      const detail = error instanceof Error ? error.message : "ไม่สามารถเปิดหน้าส่งการ์ดได้";
+      setNotice(`ยังส่งการ์ดไม่สำเร็จ: ${detail}`);
     } finally {
       setBusy(false);
     }
@@ -99,27 +157,27 @@ export default function NewYearStudio() {
 
         <div className="grid items-start gap-8 lg:grid-cols-[1.05fr_.95fr]">
           <section className="glass rounded-[2rem] border border-white p-5 shadow-xl shadow-violet-900/5 sm:p-7">
-            <div className="mb-6 flex items-center justify-between"><div><p className="text-xs font-semibold tracking-[.18em] text-fuchsia-600">01 / DESIGN</p><h2 className="mt-1 text-xl font-bold text-slate-800">ออกแบบการ์ดของคุณ</h2></div><FontAwesomeIcon icon={faPalette} /></div>
+            <div className="mb-6 flex items-center justify-between"><div><p className="text-xs font-semibold tracking-[.18em] text-fuchsia-600">01 / DESIGN</p><h2 className="mt-1 text-xl font-bold text-slate-800">ออกแบบการ์ดของคุณ</h2></div><FontAwesomeIcon icon={faPalette} className="text-fuchsia-500" /></div>
             <p className="mb-3 text-sm font-semibold text-slate-700">เลือกเทมเพลต</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {templates.map((item) => <button key={item.id} onClick={() => setTemplate(item.id)} className={`group rounded-2xl border-2 p-2 text-left transition ${template === item.id ? "border-fuchsia-500 bg-fuchsia-50/70 shadow-md shadow-fuchsia-100" : "border-slate-100 bg-white/70 hover:border-slate-300"}`}>
-                <span className={`flex h-20 items-center justify-center rounded-xl bg-gradient-to-br ${item.bg} text-3xl`}><FontAwesomeIcon icon={item.icon} /></span><span className="mt-2 block text-xs font-bold text-slate-800">{item.name}</span><span className="block text-[10px] text-slate-400">{item.hint}</span>
+                <span className={`flex h-20 items-center justify-center rounded-xl bg-gradient-to-br ${item.bg} text-3xl text-white drop-shadow-md`}><FontAwesomeIcon icon={item.icon} /></span><span className="mt-2 block text-xs font-bold text-slate-800">{item.name}</span><span className="block text-[10px] text-slate-400">{item.hint}</span>
               </button>)}
             </div>
 
             <div className="my-7 h-px bg-slate-200/70" />
-            <div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-semibold tracking-[.18em] text-fuchsia-600">02 / PERSONALIZE</p><h2 className="mt-1 text-xl font-bold text-slate-800">เติมข้อความจากใจ</h2></div><FontAwesomeIcon icon={faPenToSquare} /></div>
+            <div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-semibold tracking-[.18em] text-fuchsia-600">02 / PERSONALIZE</p><h2 className="mt-1 text-xl font-bold text-slate-800">เติมข้อความจากใจ</h2></div><FontAwesomeIcon icon={faPenToSquare} className="text-violet-500" /></div>
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="text-xs font-semibold text-slate-600">ส่งถึง (ไม่บังคับ)<input value={recipient} onChange={(e) => setRecipient(e.target.value)} placeholder="ชื่อผู้รับ" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-fuchsia-400 focus:ring-4 focus:ring-fuchsia-100" /></label>
               <label className="text-xs font-semibold text-slate-600">จาก (ไม่บังคับ)<input value={sender} onChange={(e) => setSender(e.target.value)} placeholder="ชื่อของคุณ" className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-fuchsia-400 focus:ring-4 focus:ring-fuchsia-100" /></label>
             </div>
             <div className="mt-5 rounded-2xl bg-violet-50/80 p-4">
-              <div className="mb-3 flex items-center gap-2"><FontAwesomeIcon icon={faWandMagicSparkles} /><p className="text-sm font-bold text-violet-900">ผู้ช่วยสร้างคำอวยพร</p><span className="ml-auto rounded-full bg-white px-2 py-1 text-[9px] font-semibold text-violet-500">ไม่ใช้ API</span></div>
+              <div className="mb-3 flex items-center gap-2"><FontAwesomeIcon icon={faWandMagicSparkles} className="text-violet-600" /><p className="text-sm font-bold text-violet-900">ผู้ช่วยสร้างคำอวยพร</p><span className="ml-auto rounded-full bg-white px-2 py-1 text-[9px] font-semibold text-violet-500">ไม่ใช้ API</span></div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-xs font-medium text-violet-900">โทนข้อความ<select value={tone} onChange={(e) => setTone(e.target.value as Tone)} className="mt-1.5 w-full rounded-xl border-0 bg-white px-3 py-2.5 text-sm"><option value="warm">อบอุ่น เป็นกันเอง</option><option value="formal">สุภาพ เป็นทางการ</option><option value="fun">สนุก สดใส</option><option value="short">สั้น กระชับ</option></select></label>
                 <label className="text-xs font-medium text-violet-900">เนื้อหาคำอวยพร<select value={topic} onChange={(e) => setTopic(e.target.value as Topic)} className="mt-1.5 w-full rounded-xl border-0 bg-white px-3 py-2.5 text-sm"><option value="general">ความสุขทั่วไป</option><option value="health">สุขภาพแข็งแรง</option><option value="success">ความสำเร็จ</option><option value="love">ความรักและมิตรภาพ</option><option value="work">การงานและธุรกิจ</option></select></label>
               </div>
-              <button onClick={createWish} className="mt-3 w-full rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-200 transition hover:bg-violet-800"><FontAwesomeIcon icon={faWandMagicSparkles} /> สร้างคำอวยพรให้ฉัน <FontAwesomeIcon icon={faArrowRight} /></button>
+              <button onClick={createWish} className="mt-3 w-full rounded-xl bg-violet-700 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-200 transition hover:bg-violet-800"><FontAwesomeIcon icon={faWandMagicSparkles} className="mr-2 text-amber-200" /> สร้างคำอวยพรให้ฉัน <FontAwesomeIcon icon={faArrowRight} /></button>
             </div>
             <label className="mt-5 block text-xs font-semibold text-slate-600">ข้อความบนการ์ด<textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={4} className="mt-2 w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-7 outline-none focus:border-fuchsia-400 focus:ring-4 focus:ring-fuchsia-100" /></label>
           </section>
@@ -139,7 +197,7 @@ export default function NewYearStudio() {
               <div className={`relative mt-7 text-sm tracking-[.4em] ${selected.accent}`}>WISH YOU THE BEST</div>
             </div>
             <div className="mt-5 rounded-2xl border border-white bg-white/80 p-4 shadow-lg shadow-slate-200/40">
-              <button disabled={busy} onClick={shareCard} className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#06c755] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-green-200 transition hover:bg-[#05b64d] disabled:cursor-wait disabled:opacity-60"><FontAwesomeIcon icon={faPaperPlane} />{busy ? "กำลังเตรียมการแชร์..." : "ส่งการ์ดผ่าน LINE"}</button>
+              <button disabled={busy} onClick={shareCard} className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#06c755] px-5 py-4 text-sm font-bold text-white shadow-lg shadow-green-200 transition hover:bg-[#05b64d] disabled:cursor-wait disabled:opacity-60"><FontAwesomeIcon icon={faPaperPlane} className="text-white" />{busy ? "กำลังเตรียมการแชร์..." : "ส่งการ์ดผ่าน LINE"}</button>
               <button onClick={copyText} className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"><FontAwesomeIcon icon={faCopy} /> คัดลอกคำอวยพรและลิงก์</button>
               {notice && <p role="status" className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-center text-xs leading-6 text-slate-600">{notice}</p>}
               <p className="mt-3 text-center text-[10px] leading-5 text-slate-400">เมื่อเปิดใน LINE จะใช้ Share Target Picker · นอก LINE จะใช้เมนูแชร์ของอุปกรณ์</p>
