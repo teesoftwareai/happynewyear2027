@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "Happy New Year 2027 | สร้างการ์ดอวยพร",
+  description: "สร้างการ์ดอวยพรปีใหม่ 2027 เลือกเทมเพลต แต่งข้อความ และส่งให้คนพิเศษผ่าน LINE",
+  applicationName: "Happy New Year 2027",
+  openGraph: {
+    title: "Happy New Year 2027",
+    description: "ส่งความสุขและคำอวยพรดี ๆ ต้อนรับปี 2027",
+    type: "website",
+  },
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="th">
+      <body>{children}</body>
+    </html>
+  );
+}
