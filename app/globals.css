@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap');
+@import "tailwindcss";
+
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #f7f7fb; color: #1c1b29; font-family: "Prompt", sans-serif; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+::selection { background: #f8d98b; color: #33220b; }
+.card-glow { box-shadow: 0 24px 80px rgba(34, 25, 63, .13); }
+.glass { background: rgba(255,255,255,.76); backdrop-filter: blur(18px); }
