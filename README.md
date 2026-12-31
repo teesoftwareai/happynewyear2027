@@ -112,7 +112,18 @@ npm run lint    # ตรวจ ESLint
 - **ลิงก์ที่ส่งไม่ตรงโดเมน:** ตรวจสอบ `NEXT_PUBLIC_APP_URL` และ LIFF Endpoint URL
 - **เปลี่ยน Environment Variables แล้วไม่เปลี่ยน:** กด Redeploy ใน Vercel เพื่อให้ Build ใหม่อ่านค่า Environment Variables ล่าสุด
 
-## หมายเหตุเรื่องรูปการ์ด
-เมื่อแชร์ผ่าน LINE LIFF ระบบจะส่งภาพการ์ด PNG พร้อมข้อความและ URL โดยสร้างภาพจากค่าที่เลือกแบบไดนามิกผ่าน Next.js Route Handler ส่วนการแชร์ผ่านเมนู Web Share ในเบราว์เซอร์ทั่วไปจะส่งข้อความและ URL เป็นหลัก ทั้งนี้ผู้รับสามารถเปิด URL เพื่อสร้างการ์ดของตนเองได้
+## หมายเหตุเรื่องรูปภาพใน LINE Flex Message
+รูปภาพหลักที่ใช้แสดงในการ์ด LINE Flex Message กำหนดเป็น URL สาธารณะผ่าน HTTPS ดังนี้:
+
+[https://iili.io/YSeuT2Ar.jpg](https://iili.io/YSeuT2Ar.jpg)
+
+หากรูปไม่แสดง ให้ตรวจสอบว่า URL เปิดได้จากอินเทอร์เน็ตโดยไม่ต้อง Login และ LINE สามารถเรียกดูรูปได้
+
+## หมายเหตุการ Deploy
+- Production แนะนำให้ Deploy ผ่าน Vercel โดยเชื่อม GitHub repository นี้
+- เมื่อ Push โค้ดไปยัง Branch ที่เชื่อมกับ Vercel ระบบจะ Build และ Deploy อัตโนมัติ (หากเปิด Auto Deploy)
+- หลังแก้ไข Environment Variables ใน Vercel ต้อง Redeploy เพื่อให้ค่าใหม่มีผล
+- หลัง Deploy ให้ตรวจสอบ LIFF Endpoint URL ใน LINE Developers Console ว่าตรงกับ Production URL ของ Vercel
+- หน้าเว็บจะตรวจสอบการ Login LINE และแสดงโปรไฟล์ก่อนเปิดให้แชร์การ์ด หากยังไม่ Login ให้ดำเนินการ Login ก่อน
 
 พัฒนาโดย **ครบเครื่องเรื่องไอที**
