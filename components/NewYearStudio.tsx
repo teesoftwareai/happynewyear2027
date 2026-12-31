@@ -39,7 +39,7 @@ export default function NewYearStudio() {
         const liffModule = await import("@line/liff");
         const liff = liffModule.default;
         await liff.init({ liffId });
-        if (liff.isInClient() && liff.isApiAvailable("shareTargetPicker")) {
+        if (liff.isApiAvailable("shareTargetPicker")) {
           const imageUrl = new URL("/api/card-image", appUrl);
           imageUrl.searchParams.set("theme", template);
           imageUrl.searchParams.set("to", recipient.trim());
