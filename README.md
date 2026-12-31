@@ -15,6 +15,23 @@
 ใช้ Font Awesome สำหรับไอคอน และ Google Font Prompt สำหรับภาษาไทย
 Next.js 15 App Router, React, TypeScript, Tailwind CSS 4, LINE LIFF SDK และ Google Font Prompt
 
+## Deploy ขึ้นเว็บไซต์ด้วย Vercel (วิธีแนะนำ)
+
+โปรเจกต์นี้ออกแบบให้เผยแพร่บน **Vercel** โดยเชื่อมต่อกับ GitHub เพื่อให้ Vercel Build และ Deploy ให้อัตโนมัติทุกครั้งที่ Push โค้ดขึ้น Branch `main` ไม่จำเป็นต้องตั้งค่าเซิร์ฟเวอร์เอง
+
+### ขั้นตอน Deploy ครั้งแรก
+1. Push โปรเจกต์ขึ้น GitHub ที่ `https://github.com/teesoftwareai/happynewyear2027`
+2. เข้า [Vercel Dashboard](https://vercel.com/dashboard) แล้วเลือก **Add New → Project**
+3. Import Repository `teesoftwareai/happynewyear2027` และอนุญาตสิทธิ์ GitHub หากระบบร้องขอ
+4. ตรวจสอบ Framework Preset ให้เป็น **Next.js** และใช้ค่า Build/Output เริ่มต้นของ Vercel
+5. ตั้งค่า Environment Variables ตามหัวข้อ [การตั้งค่า Environment Variables บน Vercel](#การตั้งค่า-environment-variables-บน-vercel)
+6. กด **Deploy** แล้วรอจนสถานะ Deployment เป็น Ready
+7. คัดลอก Production URL ที่ Vercel สร้างให้ แล้วนำไปตั้งเป็น LIFF Endpoint URL ใน LINE Developers Console
+8. เปิด Production URL ผ่านแอป LINE บนมือถือ ทดสอบ Login โปรไฟล์ และส่งการ์ดด้วย Share Target Picker
+
+### การ Deploy ครั้งถัดไป
+เมื่อเชื่อม GitHub สำเร็จแล้ว เพียง Push หรือ Merge โค้ดเข้า Branch `main` Vercel จะเริ่ม Build และ Deploy ให้อัตโนมัติ ตรวจสอบผลได้ที่ Vercel Dashboard → โปรเจกต์ → Deployments หาก Build ไม่ผ่าน ให้เปิดรายการ Deployment นั้นเพื่อดู Build Logs
+
 ## 1. เตรียมเครื่อง
 - Node.js 20.9 หรือใหม่กว่า
 - npm
@@ -46,8 +63,20 @@ Windows PowerShell ใช้คำสั่ง `Copy-Item .env.example .env.loca
 
 สำคัญ: Share Target Picker ต้องเปิดใช้งานใน Console และผู้ใช้ต้อง Login แล้ว หาก `liff.isApiAvailable('shareTargetPicker')` แจ้งว่าไม่พร้อม ระบบจะใช้ Web Share หรือคัดลอกข้อความแทน
 
-## 4. ตั้งค่า Environment Variables
-สร้าง/แก้ไขไฟล์ `.env.local` ที่ root ของโปรเจกต์:
+## 4. ตั้งค่า Environment Variables บน Vercel
+
+ไปที่ Vercel Dashboard → เลือกโปรเจกต์ → **Settings → Environment Variables** แล้วเพิ่มค่าต่อไปนี้ โดยเลือก Environment เป็น Production (และ Preview/Development หากต้องการใช้ในสภาพแวดล้อมเหล่านั้น)
+
+```env
+NEXT_PUBLIC_LIFF_ID=1656032875-ak7bogVj
+NEXT_PUBLIC_APP_URL=https://<โดเมน-production-ของคุณ>
+```
+
+`NEXT_PUBLIC_LIFF_ID` มีค่า LIFF ID สำรองในโค้ดอยู่แล้ว แต่แนะนำให้กำหนดค่านี้ใน Vercel ให้ตรงกับ LIFF app ที่ตั้งค่าไว้ใน LINE Developers Console เพื่อให้ตรวจสอบ Login และโปรไฟล์ได้ถูกต้อง
+
+`NEXT_PUBLIC_APP_URL` ให้แทน `<โดเมน-production-ของคุณ>` ด้วย URL จริงที่ Vercel ออกให้ เช่น `https://ชื่อโปรเจกต์.vercel.app` ห้ามใส่วงเล็บมุมในค่าจริง
+
+หากรันทดสอบในเครื่อง ให้สร้าง/แก้ไขไฟล์ `.env.local` ที่ root ของโปรเจกต์:
 ```env
 NEXT_PUBLIC_LIFF_ID=1656032875-ak7bogVj
 NEXT_PUBLIC_APP_URL=https://happynewyear2027.vercel.app
@@ -56,19 +85,9 @@ NEXT_PUBLIC_APP_URL=https://happynewyear2027.vercel.app
 - `NEXT_PUBLIC_APP_URL`: URL จริงของเว็บไซต์ ใช้เป็นลิงก์แนบไปกับข้อความแชร์
 - ห้ามใส่ Channel secret, access token หรือรหัสลับใด ๆ ในตัวแปรที่ขึ้นต้นด้วย `NEXT_PUBLIC_`
 
-หากยังไม่มี LIFF ID ให้เว้นค่าว่างได้ เว็บยังเปิดใช้งานตัวแก้ไขการ์ด ตัวช่วยสร้างคำอวยพร และการคัดลอกข้อความได้
+ระบบมี LIFF ID สำรองสำหรับเริ่มต้น แต่การใช้งานจริงควรตั้งค่า LIFF ID ให้ตรงกับ LIFF app ใน LINE Developers Console และตรวจสอบให้ LIFF Endpoint URL ตรงกับ Production URL ของ Vercel
 
 หลังแก้ `.env.local` ให้หยุด dev server แล้วรัน `npm run dev` ใหม่
-
-## 5. Deploy ด้วย Vercel
-1. Push โค้ดขึ้น GitHub และเปิด [Vercel](https://vercel.com/)
-2. เลือก **Add New → Project** แล้ว Import `teesoftwareai/happynewyear2027`
-3. Framework Preset ใช้ **Next.js** (ค่าเริ่มต้น)
-4. ใน Environment Variables เพิ่ม `NEXT_PUBLIC_LIFF_ID` และ `NEXT_PUBLIC_APP_URL`
-5. กด Deploy และรอ Build เสร็จ
-6. คัดลอก Production URL แล้วกลับไป LINE Developers Console
-7. ตั้ง LIFF Endpoint URL ให้ตรงกับ Production URL ทุกตัวอักษร (รวม https และ path หากมี)
-8. เปิดเว็บจากแอป LINE บนมือถือ ลองเลือกการ์ดและกดส่งผ่าน LINE
 
 ## 6. วิธีใช้งาน
 1. เลือกเทมเพลตจากแถบตัวเลือก
@@ -88,10 +107,10 @@ npm run lint    # ตรวจ ESLint
 
 ## ข้อจำกัดและการแก้ปัญหา
 - **ไม่เห็นหน้าต่างเลือกผู้รับ:** เปิดเว็บจาก LIFF ใน LINE, ตรวจสอบว่า Login แล้ว และเปิด `shareTargetPicker` พร้อมยอมรับข้อตกลงใน LINE Developers Console
-- **ยังไม่ได้ตั้ง LIFF ID:** ใส่ `NEXT_PUBLIC_LIFF_ID` ใน Vercel และ deploy ใหม่
+- **โปรไฟล์ LINE ไม่ผ่านการตรวจสอบ:** ตรวจสอบ `NEXT_PUBLIC_LIFF_ID` ใน Vercel ว่าตรงกับ LIFF ID ใน LINE Developers Console และตรวจสอบ Scope `profile` กับ LIFF Endpoint URL จากนั้น Redeploy
 - **แชร์จาก Browser ไม่ได้:** ใช้ปุ่มคัดลอกข้อความ แล้วนำไปวางใน LINE
 - **ลิงก์ที่ส่งไม่ตรงโดเมน:** ตรวจสอบ `NEXT_PUBLIC_APP_URL` และ LIFF Endpoint URL
-- **เปลี่ยน Environment Variables แล้วไม่เปลี่ยน:** สั่ง Redeploy เพื่อให้ Next.js อ่านค่าใหม่
+- **เปลี่ยน Environment Variables แล้วไม่เปลี่ยน:** กด Redeploy ใน Vercel เพื่อให้ Build ใหม่อ่านค่า Environment Variables ล่าสุด
 
 ## หมายเหตุเรื่องรูปการ์ด
 เมื่อแชร์ผ่าน LINE LIFF ระบบจะส่งภาพการ์ด PNG พร้อมข้อความและ URL โดยสร้างภาพจากค่าที่เลือกแบบไดนามิกผ่าน Next.js Route Handler ส่วนการแชร์ผ่านเมนู Web Share ในเบราว์เซอร์ทั่วไปจะส่งข้อความและ URL เป็นหลัก ทั้งนี้ผู้รับสามารถเปิด URL เพื่อสร้างการ์ดของตนเองได้
