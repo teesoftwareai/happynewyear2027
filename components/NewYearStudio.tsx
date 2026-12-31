@@ -41,7 +41,15 @@ export default function NewYearStudio() {
         const liffModule = await import("@line/liff");
         const liff = liffModule.default;
         await liff.init({ liffId });
-        if (liff.isLoggedIn() && liff.isApiAvailable("shareTargetPicker")) {
+        if (!liff.isLoggedIn()) {
+          if (!liff.isInClient()) {
+            liff.login({ redirectUri: window.location.href });
+            return;
+          }
+          setNotice("กรุณาเข้าสู่ระบบ LINE ก่อนส่งการ์ด");
+          return;
+        }
+        if (liff.isApiAvailable("shareTargetPicker")) {
           let profile: { displayName?: string; pictureUrl?: string } = {};
           try {
             const userProfile = await liff.getProfile();
@@ -110,7 +118,7 @@ export default function NewYearStudio() {
           setNotice(result === null ? "คุณยกเลิกการเลือกผู้รับแล้ว" : "ส่งการ์ด Flex Message ผ่าน LINE เรียบร้อย");
           return;
         }
-        setNotice("กรุณาเปิดผ่าน LINE และเข้าสู่ระบบก่อนใช้ Share Target Picker");
+        setNotice("Share Target Picker ยังไม่พร้อมใช้งาน กรุณาเปิดใช้งานใน LINE Developers Console และยอมรับข้อตกลงการใช้งาน");
         return;
       }
       if (typeof navigator !== "undefined" && navigator.share) {
