@@ -20,7 +20,8 @@ type LiffSdk = {
 function getLiff(): LiffSdk | undefined {
   return (window as Window & { liff?: LiffSdk }).liff;
 }
-\nconst templates = [
+
+const templates = [
   { id: "celebrate", name: "The Celebration", hint: "สีสันสดใส มีพลัง", icon: faGift, bg: "from-[#34205f] via-[#8c3b86] to-[#f08b78]", accent: "text-[#ffe6a6]", deco: "A NEW CHAPTER BEGINS" },
   { id: "gold", name: "Golden Hour", hint: "เรียบหรูและอบอุ่น", icon: faStar, bg: "from-[#171b2d] via-[#4c3c2a] to-[#b78b48]", accent: "text-[#f7d98d]", deco: "MAKE IT MEANINGFUL" },
   { id: "minimal", name: "Soft Minimal", hint: "น้อยแต่มาก สบายตา", icon: faFeatherPointed, bg: "from-[#e7e8f2] to-[#c8d8e8]", accent: "text-[#4b5873]", deco: "A FRESH BEGINNING" },
