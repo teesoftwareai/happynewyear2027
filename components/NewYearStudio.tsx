@@ -49,7 +49,7 @@ export default function NewYearStudio() {
           } catch {
             profile = {};
           }
-          const displayName = sender.trim() || profile.displayName || "ผู้ส่งคำอวยพร";
+          const displayName = profile.displayName || sender.trim() || "ผู้ส่งคำอวยพร";
           const imageUrl = new URL("/api/card-image", appUrl);
           imageUrl.searchParams.set("theme", template);
           imageUrl.searchParams.set("to", recipient.trim());
@@ -74,7 +74,7 @@ export default function NewYearStudio() {
               layout: "vertical",
               spacing: "md",
               contents: [
-                { type: "text", text: "HAPPY NEW YEAR 2027", size: "xs", weight: "bold", color: "#9563A8", letterSpacing: "1px" },
+                { type: "text", text: "HAPPY NEW YEAR 2027", size: "xs", weight: "bold", color: "#9563A8" },
                 { type: "text", text: recipient.trim() ? `ถึงคุณ${recipient.trim()}` : "ส่งความสุขถึงคุณ", size: "lg", weight: "bold", color: "#28223A", wrap: true },
                 { type: "text", text: message, size: "sm", color: "#625B6D", wrap: true },
                 { type: "separator", margin: "md", color: "#EEE8F1" },
