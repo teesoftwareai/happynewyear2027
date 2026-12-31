@@ -1,4 +1,4 @@
-# Happy New Year 2027 🎉
+# Happy New Year 2027
 
 เว็บสร้างการ์ดอวยพรปีใหม่ 2027 เลือกดีไซน์ ปรับข้อความ สร้างคำอวยพรภาษาไทย และส่งให้เพื่อน/กลุ่มผ่าน LINE LIFF Share Target Picker
 
@@ -12,6 +12,7 @@
 - Responsive สำหรับมือถือ แท็บเล็ต และเดสก์ท็อป
 
 ## เทคโนโลยี
+ใช้ Font Awesome สำหรับไอคอน และ Google Font Prompt สำหรับภาษาไทย
 Next.js 15 App Router, React, TypeScript, Tailwind CSS 4, LINE LIFF SDK และ Google Font Prompt
 
 ## 1. เตรียมเครื่อง
@@ -48,7 +49,7 @@ Windows PowerShell ใช้คำสั่ง `Copy-Item .env.example .env.loca
 ## 4. ตั้งค่า Environment Variables
 สร้าง/แก้ไขไฟล์ `.env.local` ที่ root ของโปรเจกต์:
 ```env
-NEXT_PUBLIC_LIFF_ID=1234567890-AbCdEfGh
+NEXT_PUBLIC_LIFF_ID=1656032875-ak7bogVj
 NEXT_PUBLIC_APP_URL=https://happynewyear2027.vercel.app
 ```
 - `NEXT_PUBLIC_LIFF_ID`: LIFF ID จากขั้นตอนก่อนหน้า
