@@ -40,7 +40,7 @@ Windows PowerShell ใช้คำสั่ง `Copy-Item .env.example .env.loca
 5. ตั้งชื่อ LIFF app เช่น Happy New Year 2027
 6. เลือก Size เป็น **Full**
 7. ตั้ง Endpoint URL เป็น URL เว็บที่ deploy แล้ว เช่น `https://happynewyear2027.vercel.app` (ห้ามใส่ URL localhost ใน Production)
-8. เลือก Scope `profile` และ `openid` ได้ หากต้องการใช้ข้อมูลโปรไฟล์ในอนาคต; เลือก Scope `profile` เพื่อแสดงชื่อและรูปโปรไฟล์ผู้ส่งในการ์ด Flex Message
+8. **ต้องเลือก Scope `profile`** เพื่อให้ LIFF อ่านชื่อและรูปโปรไฟล์ของผู้ส่งได้ ไม่จำเป็นต้องเปิด `openid` สำหรับฟีเจอร์นี้
 9. เปิดการใช้งาน **shareTargetPicker** ใน LIFF tab และยอมรับ **Agreement Regarding Use of Information** ตามหน้าจอของ LINE Developers Console
 10. กดบันทึก แล้วคัดลอก **LIFF ID** ซึ่งมีรูปแบบคล้าย `1234567890-AbCdEfGh`
 
