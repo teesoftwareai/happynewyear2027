@@ -121,11 +121,7 @@ export default function NewYearStudio() {
           const displayName = profile.displayName || sender.trim() || "ผู้ส่งคำอวยพร";
           const replyUrl = new URL(appUrl);
           replyUrl.searchParams.set("replyTo", displayName);
-          const imageUrl = new URL("/api/card-image", appUrl);
-          imageUrl.searchParams.set("theme", template);
-          imageUrl.searchParams.set("to", recipient.trim());
-          imageUrl.searchParams.set("from", displayName);
-          imageUrl.searchParams.set("message", message);
+          const imageUrl = "https://iili.io/YSeuT2Ar.jpg";
           const profileRow = profile.pictureUrl
             ? { type: "image", url: profile.pictureUrl, size: "sm", aspectMode: "cover", aspectRatio: "1:1", flex: 0 }
             : { type: "box", layout: "vertical", width: "36px", height: "36px", cornerRadius: "18px", backgroundColor: "#8B5CF6", justifyContent: "center", alignItems: "center", contents: [{ type: "text", text: displayName.slice(0, 1), color: "#FFFFFF", weight: "bold", size: "md", align: "center" }], flex: 0 };
