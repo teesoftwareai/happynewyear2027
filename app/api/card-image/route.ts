@@ -25,7 +25,7 @@ export async function GET(request: Request) {
       headers: { "User-Agent": "Mozilla/5.0" },
     }).then((response) => response.text());
     const thaiFace = css.split("@font-face").find((block) => block.includes("U+0E00-0E7F"));
-    const fontUrl = thaiFace?.match(/url\\((https:[^)]+)\\)/)?.[1];
+    const fontUrl = thaiFace?.match(/url\((https:[^)]+)\)/)?.[1];
     if (fontUrl) {
       const data = await fetch(fontUrl).then((response) => response.arrayBuffer());
       fonts = [{ name: "Prompt", data, weight: 400, style: "normal" }];
