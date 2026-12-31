@@ -105,7 +105,7 @@ export default function NewYearStudio() {
             },
           };
           const result = await liff.shareTargetPicker([
-            { type: "flex", altText: `การ์ดอวยพรปีใหม่ 2027 จาก ${displayName}`, contents: flexMessage },
+            { type: "flex", altText: `การ์ดอวยพรปีใหม่ 2027 จาก ${displayName}`, contents: flexMessage } as Parameters<typeof liff.shareTargetPicker>[0][number],
           ]);
           setNotice(result === null ? "คุณยกเลิกการเลือกผู้รับแล้ว" : "ส่งการ์ด Flex Message ผ่าน LINE เรียบร้อย");
           return;
@@ -187,7 +187,7 @@ export default function NewYearStudio() {
             <div className={`card-glow relative isolate flex min-h-[430px] flex-col items-center justify-center overflow-hidden rounded-[2rem] bg-gradient-to-br px-7 py-12 text-center sm:min-h-[500px] sm:px-12 ${selected.bg}`}>
               <div className="absolute -left-16 -top-16 h-56 w-56 rounded-full border border-white/20" /><div className="absolute -right-20 -bottom-20 h-72 w-72 rounded-full border border-white/20" /><div className="absolute inset-5 rounded-[1.5rem] border border-white/20" />
               <div className={`relative text-xl tracking-[.35em] ${selected.accent}`}>{selected.deco}</div>
-              <div className="relative my-7 text-3xl drop-shadow-lg sm:text-4xl"><FontAwesomeIcon icon={selected.icon} /></div>
+              <div className={`relative my-7 text-3xl drop-shadow-lg sm:text-4xl ${selected.accent}`}><FontAwesomeIcon icon={selected.icon} /></div>
               <p className={`relative text-xs font-semibold tracking-[.38em] ${selected.accent}`}>HAPPY NEW YEAR</p>
               <h3 className={`relative my-3 text-7xl font-extrabold tracking-tight drop-shadow-md sm:text-8xl ${selected.accent}`}>2027</h3>
               <div className="relative mb-6 h-px w-24 bg-current opacity-40" />
