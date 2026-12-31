@@ -40,7 +40,15 @@ export default function NewYearStudio() {
         const liff = liffModule.default;
         await liff.init({ liffId });
         if (liff.isInClient() && liff.isApiAvailable("shareTargetPicker")) {
-          const result = await liff.shareTargetPicker([{ type: "text", text: shareText }]);
+          const imageUrl = new URL("/api/card-image", appUrl);
+          imageUrl.searchParams.set("theme", template);
+          imageUrl.searchParams.set("to", recipient.trim());
+          imageUrl.searchParams.set("from", sender.trim());
+          imageUrl.searchParams.set("message", message);
+          const result = await liff.shareTargetPicker([
+            { type: "image", originalContentUrl: imageUrl.toString(), previewImageUrl: imageUrl.toString() },
+            { type: "text", text: shareText },
+          ]);
           setNotice(result === null ? "คุณปิดหน้าต่างเลือกผู้รับ ยังไม่ได้ส่งข้อความ" : "ส่งข้อความผ่าน LINE สำเร็จแล้ว 🎉");
           return;
         }
