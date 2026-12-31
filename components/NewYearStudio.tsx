@@ -224,7 +224,7 @@ export default function NewYearStudio() {
       <section className="relative mx-auto max-w-7xl px-5 pb-16 pt-5 sm:px-8">
         <div className="mx-auto mb-10 max-w-3xl text-center">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800"><span>2027</span> <span className="eyebrow-line" /> A NOTE FOR SOMEONE SPECIAL</div>
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-[#211a38] sm:text-6xl">ส่งความสุขให้คนพิเศษ<br /><span className="bg-gradient-to-r from-fuchsia-600 via-violet-600 to-amber-500 bg-clip-text text-transparent">ในปีใหม่ 2027</span></h1>
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight text-[#211a38] sm:text-6xl">ส่งความสุขให้คนพิเศษ<br /><span className="newyear-light">ในปีใหม่ 2027</span></h1>
           <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-slate-500 sm:text-base">ออกแบบการ์ดในแบบของคุณ เติมคำอวยพรจากใจ แล้วส่งต่อรอยยิ้มได้ง่าย ๆ ผ่าน LINE</p>
         </div>
 
