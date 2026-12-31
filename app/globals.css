@@ -58,3 +58,35 @@ button { cursor: pointer; }
 @keyframes icon-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
 @keyframes frame-glow { 0%,100% { border-color: #ffffff24; } 50% { border-color: #ffffff60; } }
 @media (prefers-reduced-motion: reduce) { .card-stage > div { animation: none !important; } }
+
+/* Animated New Year light sweep */
+.newyear-light {
+  display: inline-block;
+  background: linear-gradient(
+    105deg,
+    #c026d3 0%,
+    #8b5cf6 18%,
+    #ec4899 34%,
+    #fff7d6 46%,
+    #fbbf24 52%,
+    #fff 56%,
+    #f0abfc 63%,
+    #8b5cf6 78%,
+    #d946ef 100%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 50%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 9px rgba(217, 70, 239, .22));
+  animation: newyear-light-sweep 4.5s ease-in-out infinite;
+}
+@keyframes newyear-light-sweep {
+  0%, 12% { background-position: 100% 50%; }
+  88%, 100% { background-position: 0% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .newyear-light { animation: none; background-position: 50% 50%; }
+}
