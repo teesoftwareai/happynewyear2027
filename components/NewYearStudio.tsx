@@ -45,6 +45,14 @@ export default function NewYearStudio() {
   const [lineProfile, setLineProfile] = useState<{ displayName: string; pictureUrl?: string } | null>(null);
   const [liffStatus, setLiffStatus] = useState("กำลังตรวจสอบการเชื่อมต่อ LINE...");
   const selected = useMemo(() => templates.find((item) => item.id === template) ?? templates[0], [template]);
+  const flexTheme = useMemo(() => ({
+    celebrate: { background: "#34205F", heading: "#FFE6A6", text: "#FFF7E8", muted: "#E9DDFB", separator: "#80639C", accent: "#F08B78", button: "#C653A5", avatar: "#8B5CF6" },
+    gold: { background: "#171B2D", heading: "#F7D98D", text: "#FFF3D6", muted: "#D8C9A9", separator: "#5D503D", accent: "#B78B48", button: "#A77B3C", avatar: "#A77B3C" },
+    minimal: { background: "#EEF1F8", heading: "#34415B", text: "#3F4D67", muted: "#68758C", separator: "#D3DBE8", accent: "#8196B5", button: "#647A9C", avatar: "#647A9C" },
+    cute: { background: "#FFF0F4", heading: "#8C4566", text: "#854B68", muted: "#AD7890", separator: "#F3CAD8", accent: "#E78EAF", button: "#D96F9C", avatar: "#D96F9C" },
+    nature: { background: "#153F38", heading: "#E8F2C8", text: "#F0F7E8", muted: "#C5DDCD", separator: "#477B68", accent: "#75A88A", button: "#397D61", avatar: "#397D61" },
+    midnight: { background: "#111A3B", heading: "#E5E3FF", text: "#F0EFFF", muted: "#C3C9F0", separator: "#46558A", accent: "#8D8BCE", button: "#6467B5", avatar: "#6467B5" },
+  }[selected.id] ?? { background: "#34205F", heading: "#FFE6A6", text: "#FFF7E8", muted: "#E9DDFB", separator: "#80639C", accent: "#F08B78", button: "#C653A5", avatar: "#8B5CF6" }), [selected.id]);
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || (typeof window !== "undefined" ? window.location.origin : "");
   useEffect(() => {
     let active = true;
@@ -126,7 +134,7 @@ export default function NewYearStudio() {
           const imageUrl = "https://iili.io/YSeuT2Ar.jpg";
           const profileRow = profile.pictureUrl
             ? { type: "image", url: profile.pictureUrl, size: "sm", aspectMode: "cover", aspectRatio: "1:1", flex: 0 }
-            : { type: "box", layout: "vertical", width: "36px", height: "36px", cornerRadius: "18px", backgroundColor: "#8B5CF6", justifyContent: "center", alignItems: "center", contents: [{ type: "text", text: displayName.slice(0, 1), color: "#FFFFFF", weight: "bold", size: "md", align: "center" }], flex: 0 };
+            : { type: "box", layout: "vertical", width: "36px", height: "36px", cornerRadius: "18px", backgroundColor: flexTheme.avatar, justifyContent: "center", alignItems: "center", contents: [{ type: "text", text: displayName.slice(0, 1), color: "#FFFFFF", weight: "bold", size: "md", align: "center" }], flex: 0 };
           const flexMessage = {
             type: "bubble",
             size: "giga",
@@ -142,11 +150,13 @@ export default function NewYearStudio() {
               type: "box",
               layout: "vertical",
               spacing: "md",
+              backgroundColor: flexTheme.background,
+              paddingAll: "20px",
               contents: [
-                { type: "text", text: "HAPPY NEW YEAR 2027", size: "xs", weight: "bold", color: "#9563A8" },
-                { type: "text", text: recipient.trim() ? `ถึงคุณ${recipient.trim()}` : "ส่งความสุขถึงคุณ", size: "lg", weight: "bold", color: "#28223A", wrap: true },
-                { type: "text", text: message, size: "sm", color: "#625B6D", wrap: true },
-                { type: "separator", margin: "md", color: "#EEE8F1" },
+                { type: "text", text: "HAPPY NEW YEAR 2027", size: "xs", weight: "bold", color: flexTheme.accent },
+                { type: "text", text: recipient.trim() ? `ถึงคุณ${recipient.trim()}` : "ส่งความสุขถึงคุณ", size: "lg", weight: "bold", color: flexTheme.heading, wrap: true },
+                { type: "text", text: message, size: "sm", color: flexTheme.text, wrap: true },
+                { type: "separator", margin: "md", color: flexTheme.separator },
                 {
                   type: "box",
                   layout: "horizontal",
@@ -155,8 +165,8 @@ export default function NewYearStudio() {
                   contents: [
                     profileRow,
                     { type: "box", layout: "vertical", flex: 1, spacing: "xs", contents: [
-                      { type: "text", text: "ส่งคำอวยพรโดย", size: "xs", color: "#9A91A2" },
-                      { type: "text", text: displayName, size: "sm", weight: "bold", color: "#342A45", wrap: true },
+                      { type: "text", text: "ส่งคำอวยพรโดย", size: "xs", color: flexTheme.muted },
+                      { type: "text", text: displayName, size: "sm", weight: "bold", color: flexTheme.heading, wrap: true },
                     ] },
                   ],
                 },
@@ -165,10 +175,12 @@ export default function NewYearStudio() {
             footer: {
               type: "box",
               layout: "vertical",
+              backgroundColor: flexTheme.background,
+              paddingAll: "12px",
               contents: [{
                 type: "button",
                 style: "primary",
-                color: "#8B5CF6",
+                color: flexTheme.button,
                 action: { type: "uri", label: "เขียนคำอวยพรตอบกลับ", uri: replyUrl.toString() },
               }],
             },
